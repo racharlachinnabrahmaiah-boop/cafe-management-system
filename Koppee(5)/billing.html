@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Cafe POS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --dark:#2f2018;
+  --accent:#e3a55b;
+  --bg:#fff6ea;
+  --white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Segoe UI,Arial;
+  background:var(--bg);
+  color:var(--dark);
+}
+header{
+  background:#000;
+  color:#fff;
+  text-align:center;
+  padding:15px;
+  font-size:24px;
+}
+.categories{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  padding:15px;
+  background:#fff;
+  position:sticky;
+  top:0;
+}
+.categories button{
+  padding:8px 20px;
+  border:none;
+  border-radius:20px;
+  background:var(--dark);
+  color:#fff;
+  cursor:pointer;
+}
+.categories button.active{
+  background:var(--accent);
+  color:#000;
+}
+
+.main{
+  display:grid;
+  grid-template-columns:1fr 380px;
+  gap:20px;
+  padding:20px;
+  max-width:1400px;
+  margin:auto;
+}
+
+.menu-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:15px;
+}
+.menu-item{
+  background:#fff;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,.1);
+  cursor:pointer;
+  height:210px;
+}
+.menu-item img{
+  width:100%;
+  height:130px;
+  object-fit:cover;
+}
+.price-tag{
+  background:#000;
+  color:var(--accent);
+  text-align:center;
+  font-weight:bold;
+}
+.menu-name{
+  text-align:center;
+  padding:8px;
+  font-weight:600;
+}
+
+.order-panel{
+  background:#fff;
+  border-radius:15px;
+  padding:15px;
+  box-shadow:0 4px 15px rgba(0,0,0,.15);
+}
+.bill-header{
+  display:flex;
+  justify-content:space-between;
+  border-bottom:2px dashed #ddd;
+  margin-bottom:10px;
+  padding-bottom:8px;
+}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-align:left;color:#888}
+td{padding:6px 0;border-bottom:1px solid #eee}
+
+.summary div{
+  display:flex;
+  justify-content:space-between;
+  margin-top:8px;
+}
+.summary .grand{
+  font-size:20px;
+  font-weight:800;
+  border-top:2px solid #ddd;
+  padding-top:8px;
+}
+
+.payment label{
+  display:block;
+  margin-top:10px;
+  font-size:13px;
+  font-weight:600;
+}
+.payment input, .payment select{
+  width:100%;
+  padding:8px;
+  margin-top:4px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+.checkout{
+  width:100%;
+  margin-top:15px;
+  padding:12px;
+  background:var(--dark);
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+@media print{
+  header,.categories,.menu-grid{display:none}
+}
+@media(max-width:900px){
+  .main{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>SMART CAFE POS</header>
+
+<nav class="categories">
+  <button class="active" onclick="filterCat('all',this)">All</button>
+  <button onclick="filterCat('coffee',this)">Coffee</button>
+  <button onclick="filterCat('tea',this)">Tea</button>
+  <button onclick="filterCat('snacks',this)">Snacks</button>
+</nav>
+
+<div class="main">
+
+<!-- MENU -->
+<div class="menu-grid">
+  <div class="menu-item coffee" onclick="addItem('Espresso',120)">
+    <img src="https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=400">
+    <div class="price-tag">₹120</div>
+    <div class="menu-name">Espresso</div>
+  </div>
+
+  <div class="menu-item coffee" onclick="addItem('Latte',160)">
+    <img src="https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=400">
+    <div class="price-tag">₹160</div>
+    <div class="menu-name">Latte</div>
+  </div>
+
+  <div class="menu-item tea" onclick="addItem('Masala Tea',40)">
+    <img src="https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?w=400">
+    <div class="price-tag">₹40</div>
+    <div class="menu-name">Masala Tea</div>
+  </div>
+
+  <div class="menu-item snacks" onclick="addItem('Veg Puff',40)">
+    <img src="https://images.unsplash.com/photo-1626074353765-517a681e40be?w=400">
+    <div class="price-tag">₹40</div>
+    <div class="menu-name">Veg Puff</div>
+  </div>
+</div>
+
+<!-- BILLING -->
+<div class="order-panel">
+  <div class="bill-header">
+    <span>Bill: <b id="billNo"></b></span>
+    <span id="date"></span>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Item</th><th>Qty</th><th>Amt</th></tr>
+    </thead>
+    <tbody id="cartTable"></tbody>
+  </table>
+
+  <div class="summary">
+    <div><span>Subtotal</span><span>₹<span id="sub">0</span></span></div>
+    <div><span>GST (5%)</span><span>₹<span id="gst">0</span></span></div>
+    <div class="grand"><span>Total</span><span>₹<span id="total">0</span></span></div>
+  </div>
+
+  <div class="payment">
+    <label>Payment Mode</label>
+    <select id="mode">
+      <option>Cash</option>
+      <option>UPI</option>
+      <option>Card</option>
+    </select>
+
+    <label>Amount Paid</label>
+    <input type="number" id="paid" oninput="calcBalance()">
+
+    <div style="margin-top:8px;font-weight:bold">
+      Balance: ₹<span id="bal">0</span>
+    </div>
+  </div>
+
+  <button class="checkout" onclick="pay()">PAY & PRINT</button>
+</div>
+
+</div>
+
+<script>
+let cart={};
+const GST=0.05;
+
+document.getElementById("billNo").innerText="BILL-"+Math.floor(Math.random()*100000);
+document.getElementById("date").innerText=new Date().toLocaleDateString();
+
+function filterCat(cat,btn){
+  document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.menu-item').forEach(i=>{
+    i.style.display=(cat==='all'||i.classList.contains(cat))?'block':'none';
+  });
+}
+
+function addItem(name,price){
+  if(cart[name]) cart[name].q++;
+  else cart[name]={q:1,p:price};
+  render();
+}
+
+function render(){
+  let html='',sub=0;
+  for(let i in cart){
+    let amt=cart[i].q*cart[i].p;
+    sub+=amt;
+    html+=`<tr><td>${i}</td><td>${cart[i].q}</td><td>₹${amt}</td></tr>`;
+  }
+  let gst=Math.round(sub*GST);
+  let total=sub+gst;
+  document.getElementById("cartTable").innerHTML=html;
+  document.getElementById("sub").innerText=sub;
+  document.getElementById("gst").innerText=gst;
+  document.getElementById("total").innerText=total;
+  calcBalance();
+}
+
+function calcBalance(){
+  let paid=Number(document.getElementById("paid").value||0);
+  let total=Number(document.getElementById("total").innerText);
+  document.getElementById("bal").innerText=Math.max(0,paid-total);
+}
+
+function pay(){
+  let paid=Number(document.getElementById("paid").value);
+  let total=Number(document.getElementById("total").innerText);
+  if(paid<total){alert("Insufficient Amount");return;}
+  alert("Payment Successful!");
+  window.print();
+  cart={};
+  render();
+  document.getElementById("paid").value="";
+}
+</script>
+
+</body>
+</html>

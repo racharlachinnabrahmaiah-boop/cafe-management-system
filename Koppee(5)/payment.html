@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SMART CAFE BILLING & PAYMENT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --dark:#2f2018;
+  --accent:#e3a55b;
+  --bg:#fff6ea;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Segoe UI;background:var(--bg)}
+
+.main{
+  max-width:420px;
+  margin:30px auto;
+}
+
+.bill{
+  background:#fff;
+  padding:20px;
+  border-radius:10px;
+}
+
+.bill-header{
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px dashed #aaa;
+  padding-bottom:8px;
+  margin-bottom:10px;
+  font-weight:bold;
+}
+
+label{
+  font-size:14px;
+  font-weight:600;
+}
+
+input,select{
+  width:100%;
+  padding:10px;
+  margin:6px 0 10px;
+  border:1px solid #ccc;
+  border-radius:6px;
+}
+
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td{padding:8px;border-bottom:1px solid #eee;font-size:14px}
+
+.summary div{
+  display:flex;
+  justify-content:space-between;
+  margin-top:6px;
+}
+.total{
+  font-size:18px;
+  font-weight:bold;
+  border-top:2px solid #ddd;
+  padding-top:8px;
+}
+
+.pay-btn{
+  width:100%;
+  padding:14px;
+  background:var(--dark);
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  margin-top:12px;
+  cursor:pointer;
+}
+
+/* PRINT ONLY RECEIPT */
+@media print{
+  body *{visibility:hidden}
+  .bill,.bill *{visibility:visible}
+  .bill{position:absolute;top:0;left:0;width:100%}
+  .pay-btn{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+<div class="bill">
+
+  <div class="bill-header">
+    <span>Order: <b id="order"></b></span>
+    <span id="date"></span>
+  </div>
+
+  <label>Customer Name</label>
+  <input id="custName" placeholder="Enter name">
+
+  <label>Mobile Number</label>
+  <input id="custMobile" placeholder="Enter mobile">
+
+  <label>Payment Mode</label>
+  <select>
+    <option>Cash</option>
+    <option>UPI</option>
+    <option>Card</option>
+  </select>
+
+  <!-- CART (EMPTY – items will come from backend later) -->
+  <table>
+    <tbody id="cart">
+      <tr><td colspan="3" style="text-align:center;color:#999">No items added</td></tr>
+    </tbody>
+  </table>
+
+  <div class="summary">
+    <div><span>Subtotal</span><span>₹<span id="sub">0</span></span></div>
+    <div><span>GST (5%)</span><span>₹<span id="gst">0</span></span></div>
+    <div class="total"><span>Total</span><span>₹<span id="total">0</span></span></div>
+  </div>
+
+  <label>Amount Paid</label>
+  <input id="paid" type="number" oninput="calcBal()">
+
+  <div><b>Balance:</b> ₹<span id="bal">0</span></div>
+
+  <button class="pay-btn" onclick="payPrint()">PAY & PRINT</button>
+
+</div>
+</div>
+
+<script>
+order.innerText = "ORD-" + Math.floor(10000 + Math.random()*90000);
+date.innerText = new Date().toLocaleDateString();
+
+function calcBal(){
+  let t = +total.innerText;
+  let p = +paid.value || 0;
+  bal.innerText = p >= t ? p - t : 0;
+}
+
+function payPrint(){
+  if(!custName.value || !custMobile.value)
+    return alert("Enter customer details");
+  if(+total.innerText === 0)
+    return alert("No items in bill");
+
+  window.print();
+  location.reload();
+}
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
